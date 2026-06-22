@@ -5,7 +5,7 @@ from .models import Playlist, Track
 
 
 class SpotifyService:
-    def __init__(self, client: SpotifyClient):
+    def __init__(self, client: SpotifyClient) -> None:
         self._client = client
 
     def get_playlist(self, playlist_url: str) -> Playlist:
@@ -45,9 +45,7 @@ class SpotifyService:
         )
 
     @staticmethod
-    def _extract_playlist_id(
-        playlist_url: str,
-    ) -> str:
+    def _extract_playlist_id(playlist_url: str) -> str:
         path = urlparse(playlist_url).path
 
         return path.split("/")[-1]
