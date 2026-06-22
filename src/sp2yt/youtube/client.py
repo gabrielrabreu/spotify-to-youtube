@@ -26,6 +26,8 @@ class YoutubeClient:
 
     def download_audio(self, video_url: str, output_path: Path) -> Path:
         options: Any = {
+            "quiet": True,
+            "no_warnings": True,
             "format": "bestaudio/best",
             "outtmpl": str(output_path.with_suffix(".%(ext)s")),
             "postprocessors": [
