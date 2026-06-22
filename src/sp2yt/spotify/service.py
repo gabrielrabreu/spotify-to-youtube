@@ -21,17 +21,21 @@ class SpotifyService:
             if track_data is None:
                 continue
 
+            album_images = track_data["album"].get("images", [])
+
             tracks.append(
                 Track(
                     id=track_data["id"],
                     name=track_data["name"],
                     artists=[artist["name"] for artist in track_data["artists"]],
                     album=track_data["album"]["name"],
+                    album_image_url=(album_images[0]["url"] if album_images else None),
                     duration_ms=track_data["duration_ms"],
                     isrc=track_data.get(
                         "external_ids",
                         {},
                     ).get("isrc"),
+                    spotify_url=track_data["external_urls"]["spotify"],
                 )
             )
 

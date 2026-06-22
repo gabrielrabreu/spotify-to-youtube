@@ -35,4 +35,5 @@ class YoutubeService:
             title=entry["title"],
             channel=entry["channel"],
             url=(f"https://youtube.com/watch?v={entry['id']}"),
+            thumbnail_url=entry.get("thumbnail"),
         )

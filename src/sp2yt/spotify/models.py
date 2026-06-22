@@ -7,8 +7,10 @@ class Track:
     name: str
     artists: list[str]
     album: str
+    album_image_url: str | None
     duration_ms: int
     isrc: str | None
+    spotify_url: str
 
 
 @dataclass(slots=True, frozen=True)

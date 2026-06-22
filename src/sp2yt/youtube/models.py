@@ -7,3 +7,4 @@ class Video:
     title: str
     channel: str
     url: str
+    thumbnail_url: str | None

@@ -6,9 +6,18 @@ class SpotifyArtistResponse(TypedDict):
     name: str
 
 
+class SpotifyImageResponse(TypedDict):
+    url: str
+
+
 class SpotifyAlbumResponse(TypedDict):
     id: str
     name: str
+    images: list[SpotifyImageResponse]
+
+
+class SpotifyExternalUrlsResponse(TypedDict):
+    spotify: str
 
 
 class SpotifyExternalIdsResponse(TypedDict):
@@ -21,6 +30,7 @@ class SpotifyTrackResponse(TypedDict):
     duration_ms: int
     artists: list[SpotifyArtistResponse]
     album: SpotifyAlbumResponse
+    external_urls: SpotifyExternalUrlsResponse
     external_ids: NotRequired[SpotifyExternalIdsResponse]
 
 
