@@ -39,6 +39,7 @@ class SpotifyPlaylistEntryResponse(TypedDict):
 
 
 class SpotifyPlaylistItemsResponse(TypedDict):
+    next: str
     total: int
     items: list[SpotifyPlaylistEntryResponse]
 
