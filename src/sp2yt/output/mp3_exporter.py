@@ -33,14 +33,23 @@ class Mp3Exporter:
             )
 
             for match in playlist_match.matches:
-                filename = sanitize_filename(match.track.name)
+                try:
+                    filename = sanitize_filename(match.track.name)
 
-                mp3_path = self._youtube_service.download_audio(
-                    video=match.video, output_path=target_folder / filename
-                )
+                    mp3_path = self._youtube_service.download_audio(
+                        video=match.video, output_path=target_folder / filename
+                    )
 
-                self._metadata_writer.write(mp3_path=mp3_path, match=match)
-
-                progress.advance(task)
+                    self._metadata_writer.write(mp3_path=mp3_path, match=match)
+                except Exception as ex:
+                    console.print(
+                        "[red]✗ Failed to export track[/red]\n"
+                        f"🎵 [bold]{match.track.name}[/bold]\n"
+                        f"🎤 {', '.join(match.track.artists)}\n"
+                        f"🆔 ISRC: {match.track.isrc or 'N/A'}\n"
+                        f"💥 {ex}"
+                    )
+                finally:
+                    progress.advance(task)
 
         console.print(f"[green]✓[/green] Exported {len(playlist_match.matches)} tracks")

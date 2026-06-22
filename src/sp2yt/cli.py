@@ -51,14 +51,25 @@ def create_playlist_match(
         playlist.tracks,
         description="Matching YouTube videos...",
     ):
-        video = youtube.find_track(track_item)
+        try:
+            video = youtube.find_track(track_item)
 
-        if video is not None:
-            matches.append(TrackMatch(track=track_item, video=video))
-        else:
+            if video is not None:
+                matches.append(TrackMatch(track=track_item, video=video))
+            else:
+                console.print(
+                    "[yellow]⚠ Could not find a matching YouTube video[/yellow]\n"
+                    f"🎵 [bold]{track_item.name}[/bold]\n"
+                    f"🎤 {', '.join(track_item.artists)}\n"
+                    f"🆔 ISRC: {track_item.isrc or 'N/A'}"
+                )
+        except Exception as ex:
             console.print(
-                f"[yellow]Could not find a matching YouTube video for:[/yellow] "
-                f"[bold]{track_item.name}[/bold] - {track_item.artists}"
+                "[red]✗ Failed to process track[/red]\n"
+                f"🎵 [bold]{track_item.name}[/bold]\n"
+                f"🎤 {', '.join(track_item.artists)}\n"
+                f"🆔 ISRC: {track_item.isrc or 'N/A'}\n"
+                f"💥 {ex}"
             )
 
     return PlaylistMatch(playlist=playlist, matches=matches)
