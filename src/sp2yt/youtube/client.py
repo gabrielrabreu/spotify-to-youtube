@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any, cast
 
 from yt_dlp import YoutubeDL
@@ -6,14 +7,13 @@ from .types import YoutubeSearchResponse
 
 
 class YoutubeClient:
-    def __init__(self) -> None:
-        self._options: Any = {
+    def search(self, query: str, limit: int = 5) -> YoutubeSearchResponse:
+        options: Any = {
             "quiet": True,
             "no_warnings": True,
         }
 
-    def search(self, query: str, limit: int = 5) -> YoutubeSearchResponse:
-        with YoutubeDL(self._options) as ydl:
+        with YoutubeDL(options) as ydl:
             result = ydl.extract_info(
                 f"ytsearch{limit}:{query}",
                 download=False,
@@ -23,3 +23,20 @@ class YoutubeClient:
             YoutubeSearchResponse,
             result,
         )
+
+    def download_audio(self, video_url: str, output_path: Path) -> Path:
+        options: Any = {
+            "format": "bestaudio/best",
+            "outtmpl": str(output_path.with_suffix(".%(ext)s")),
+            "postprocessors": [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                }
+            ],
+        }
+
+        with YoutubeDL(options) as ydl:
+            ydl.download([video_url])
+
+        return output_path.with_suffix(".mp3")

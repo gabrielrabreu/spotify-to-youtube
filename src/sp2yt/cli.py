@@ -6,7 +6,9 @@ from rich.table import Table
 
 from sp2yt.output.csv_exporter import CsvExporter
 from sp2yt.output.json_exporter import JsonExporter
+from sp2yt.output.metadata_writer import MetadataWriter
 from sp2yt.output.models import PlaylistMatch, TrackMatch
+from sp2yt.output.mp3_exporter import Mp3Exporter
 from sp2yt.spotify.auth import create_spotify
 from sp2yt.spotify.client import SpotifyClient
 from sp2yt.spotify.service import SpotifyService
@@ -33,52 +35,51 @@ def build_youtube_service() -> YoutubeService:
 
 
 def create_playlist_match(
-    playlist_url: str,
+    spotify: SpotifyService, youtube: YoutubeService, playlist_url: str
 ) -> PlaylistMatch:
-    spotify = build_spotify_service()
-    youtube = build_youtube_service()
+    playlist = spotify.get_playlist(playlist_url)
 
-    playlist = spotify.get_playlist(
-        playlist_url,
-    )
+    console.print()
+    console.print(f"[bold]{playlist.name}[/bold]")
+    console.print(f"Owner: {playlist.owner}")
+    console.print(f"Tracks: {playlist.total_tracks}")
+    console.print()
 
     matches: list[TrackMatch] = []
 
     for track in playlist.tracks:
         video = youtube.find_track(track)
-        matches.append(TrackMatch(track=track, video=video))
 
-    return PlaylistMatch(
-        playlist=playlist,
-        matches=matches,
-    )
+        if video is not None:
+            matches.append(TrackMatch(track=track, video=video))
+        else:
+            console.print(
+                f"[yellow]Could not find a matching YouTube video for:[/yellow] "
+                f"[bold]{track.name}[/bold] - {track.artists}"
+            )
+
+    return PlaylistMatch(playlist=playlist, matches=matches)
 
 
 @app.command()
 def match(url: str) -> None:
-    playlist_match = create_playlist_match(
-        url,
-    )
+    spotify = build_spotify_service()
+    youtube = build_youtube_service()
 
-    table = Table(
-        title=playlist_match.playlist.name,
-    )
+    playlist_match = create_playlist_match(spotify, youtube, url)
+
+    table = Table(title=playlist_match.playlist.name)
 
     table.add_column("#")
     table.add_column("Track")
     table.add_column("Artists")
     table.add_column("YouTube")
 
-    for index, match in enumerate(
-        playlist_match.matches,
-        start=1,
-    ):
+    for index, match in enumerate(playlist_match.matches, start=1):
         table.add_row(
             str(index),
             match.track.name,
-            ", ".join(
-                match.track.artists,
-            ),
+            ", ".join(match.track.artists),
             (match.video.url if match.video else "Not found"),
         )
 
@@ -86,29 +87,37 @@ def match(url: str) -> None:
 
 
 @app.command()
-def export_json(url: str, output: Path = Path("playlist.json")) -> None:
-    playlist_match = create_playlist_match(
-        url,
-    )
+def export_json(url: str, output: Path = Path("outputs/playlist.json")) -> None:
+    spotify = build_spotify_service()
+    youtube = build_youtube_service()
 
-    JsonExporter().export(
-        playlist_match,
-        output,
-    )
+    playlist_match = create_playlist_match(spotify, youtube, url)
+
+    JsonExporter().export(playlist_match, output)
 
     console.print(f"Exported to {output}")
 
 
 @app.command()
-def export_csv(url: str, output: Path = Path("playlist.csv")) -> None:
-    playlist_match = create_playlist_match(
-        url,
-    )
+def export_csv(url: str, output: Path = Path("outputs/playlist.csv")) -> None:
+    spotify = build_spotify_service()
+    youtube = build_youtube_service()
 
-    CsvExporter().export(
-        playlist_match,
-        output,
-    )
+    playlist_match = create_playlist_match(spotify, youtube, url)
+
+    CsvExporter().export(playlist_match, output)
+
+    console.print(f"Exported to {output}")
+
+
+@app.command()
+def export_mp3(url: str, output: Path = Path("outputs")) -> None:
+    spotify = build_spotify_service()
+    youtube = build_youtube_service()
+
+    playlist_match = create_playlist_match(spotify, youtube, url)
+
+    Mp3Exporter(youtube, MetadataWriter()).export(playlist_match, output)
 
     console.print(f"Exported to {output}")
 

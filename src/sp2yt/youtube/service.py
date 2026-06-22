@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from sp2yt.spotify.models import Track
 
 from .client import YoutubeClient
@@ -19,11 +21,11 @@ class YoutubeService:
 
         return self._search(query)
 
+    def download_audio(self, video: Video, output_path: Path) -> Path:
+        return self._client.download_audio(video_url=video.url, output_path=output_path)
+
     def _search(self, query: str) -> Video | None:
-        result = self._client.search(
-            query=query,
-            limit=1,
-        )
+        result = self._client.search(query=query, limit=1)
 
         if not result["entries"]:
             return None

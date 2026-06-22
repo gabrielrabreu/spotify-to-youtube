@@ -7,7 +7,7 @@ from sp2yt.youtube.models import Video
 @dataclass(slots=True, frozen=True)
 class TrackMatch:
     track: Track
-    video: Video | None
+    video: Video
 
 
 @dataclass(slots=True, frozen=True)
