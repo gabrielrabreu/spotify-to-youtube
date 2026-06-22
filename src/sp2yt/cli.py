@@ -2,6 +2,7 @@ from pathlib import Path
 
 import typer
 from rich.console import Console
+from rich.progress import track
 from rich.table import Table
 
 from sp2yt.output.csv_exporter import CsvExporter
@@ -39,23 +40,25 @@ def create_playlist_match(
 ) -> PlaylistMatch:
     playlist = spotify.get_playlist(playlist_url)
 
-    console.print()
-    console.print(f"[bold]{playlist.name}[/bold]")
-    console.print(f"Owner: {playlist.owner}")
-    console.print(f"Tracks: {playlist.total_tracks}")
+    console.print(f"🎵 [bold]{playlist.name}[/bold]")
+    console.print(f"👤 {playlist.owner}")
+    console.print(f"🎶 {playlist.total_tracks} tracks")
     console.print()
 
     matches: list[TrackMatch] = []
 
-    for track in playlist.tracks:
-        video = youtube.find_track(track)
+    for track_item in track(
+        playlist.tracks,
+        description="Matching YouTube videos...",
+    ):
+        video = youtube.find_track(track_item)
 
         if video is not None:
-            matches.append(TrackMatch(track=track, video=video))
+            matches.append(TrackMatch(track=track_item, video=video))
         else:
             console.print(
                 f"[yellow]Could not find a matching YouTube video for:[/yellow] "
-                f"[bold]{track.name}[/bold] - {track.artists}"
+                f"[bold]{track_item.name}[/bold] - {track_item.artists}"
             )
 
     return PlaylistMatch(playlist=playlist, matches=matches)
@@ -93,9 +96,11 @@ def export_json(url: str, output: Path = Path("outputs/playlist.json")) -> None:
 
     playlist_match = create_playlist_match(spotify, youtube, url)
 
+    console.print("[cyan]Writing JSON file...[/cyan]")
+
     JsonExporter().export(playlist_match, output)
 
-    console.print(f"Exported to {output}")
+    console.print(f"[green]✓[/green] Exported to {output}")
 
 
 @app.command()
@@ -105,9 +110,11 @@ def export_csv(url: str, output: Path = Path("outputs/playlist.csv")) -> None:
 
     playlist_match = create_playlist_match(spotify, youtube, url)
 
+    console.print("[cyan]Writing CSV file...[/cyan]")
+
     CsvExporter().export(playlist_match, output)
 
-    console.print(f"Exported to {output}")
+    console.print(f"[green]✓[/green] Exported to {output}")
 
 
 @app.command()
@@ -118,8 +125,6 @@ def export_mp3(url: str, output: Path = Path("outputs")) -> None:
     playlist_match = create_playlist_match(spotify, youtube, url)
 
     Mp3Exporter(youtube, MetadataWriter()).export(playlist_match, output)
-
-    console.print(f"Exported to {output}")
 
 
 if __name__ == "__main__":
