@@ -1,27 +1,32 @@
-[build-system]
-requires = ["setuptools>=69"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "sp2yt"
 version = "0.1.0"
-requires-python = ">=3.12"
+description = "Spotify playlist to YouTube matcher"
+readme = "README.md"
+requires-python = ">=3.14"
 
 dependencies = [
-    "spotipy",
-    "typer",
-    "rich",
-    "pydantic-settings"
+    "pydantic-settings>=2.14.2",
+    "rich>=15.0.0",
+    "spotipy>=2.26.0",
+    "typer>=0.26.7",
+    "yt-dlp>=2026.6.9",
 ]
 
 [project.scripts]
 sp2yt = "sp2yt.cli:app"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/sp2yt"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.18",
+]
 
 [tool.ruff]
 line-length = 88
