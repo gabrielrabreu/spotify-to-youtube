@@ -8,10 +8,7 @@ from .types import YoutubeSearchResponse
 
 class YoutubeClient:
     def search(self, query: str, limit: int = 5) -> YoutubeSearchResponse:
-        options: Any = {
-            "quiet": True,
-            "no_warnings": True,
-        }
+        options: Any = {"quiet": True, "no_warnings": True}
 
         with YoutubeDL(options) as ydl:
             result = ydl.extract_info(
@@ -30,6 +27,9 @@ class YoutubeClient:
             "no_warnings": True,
             "format": "bestaudio/best",
             "outtmpl": str(output_path.with_suffix(".%(ext)s")),
+            "retries": 10,
+            "fragment_retries": 10,
+            "sleep_interval_requests": 2,
             "postprocessors": [
                 {
                     "key": "FFmpegExtractAudio",

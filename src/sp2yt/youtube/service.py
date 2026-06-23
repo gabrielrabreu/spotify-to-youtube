@@ -1,3 +1,4 @@
+import time
 from pathlib import Path
 
 from sp2yt.spotify.models import Track
@@ -22,7 +23,16 @@ class YoutubeService:
         return self._search(query)
 
     def download_audio(self, video: Video, output_path: Path) -> Path:
-        return self._client.download_audio(video_url=video.url, output_path=output_path)
+        for attempt in range(3):
+            try:
+                return self._client.download_audio(video.url, output_path)
+            except Exception:
+                if attempt == 2:
+                    raise
+
+                time.sleep(5)
+
+        raise RuntimeError()
 
     def _search(self, query: str) -> Video | None:
         result = self._client.search(query=query, limit=1)
